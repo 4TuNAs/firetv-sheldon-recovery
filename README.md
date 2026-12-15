@@ -40,7 +40,7 @@ The independent [FTVDB firmware history](https://ftvdb.com/firetv/firmware/com.a
 - The watchdog killed the system process while the main handler was blocked in APK resource loading.
 - Native crashes were recorded in `system_server` and the audio HAL.
 - RescueParty reacted to the recurring failures.
-- dm-verity/FEC integrity errors were reported during earlier diagnostics, including an uncorrectable block. The original complete kernel excerpt is not retained in the available text attachments.
+- dm-verity/FEC integrity errors were reported during earlier diagnostics, including an uncorrectable block. The complete kernel excerpt is not among the text attachments available for this review; the original session may contain additional evidence.
 
 Selected genuine log lines, with device timestamps preserved even though its clock was incorrect:
 
@@ -145,7 +145,7 @@ Recorded package inspection:
 
 The different incremental suffix in the metadata fingerprint was recorded during inspection; it is not a reason to rename the package or override its checks. The filename, catalog and installed system's incremental agreed on `0036609377412`.
 
-The original session used Windows PowerShell for the download (`curl.exe -L -C -` with the original OTA URL and `-o sheldon-stock.bin`), and installed the Python dependency using `py -m pip install brotli`. The original Python approach used `zipfile` to read the archive, Brotli decompression to expand `.new.dat.br` and 4096-byte block ranges from the transfer lists to reconstruct raw image files. This is an offline analysis operation. The original script was not retained verbatim; `scripts/unpack_stock.py` implements the same workflow with checksum validation and rejects unsupported differential transfer operations.
+The original session used Windows PowerShell for the download (`curl.exe -L -C -` with the original OTA URL and `-o sheldon-stock.bin`), and installed the Python dependency using `py -m pip install brotli`. The original Python approach used `zipfile` to read the archive, Brotli decompression to expand `.new.dat.br` and 4096-byte block ranges from the transfer lists to reconstruct raw image files. This is an offline analysis operation. The original script has not been retrieved verbatim during this review; `scripts/unpack_stock.py` implements the same workflow with checksum validation and rejects unsupported differential transfer operations.
 
 ```sh
 python3 -m pip install -r requirements.txt
@@ -236,7 +236,7 @@ The user's subsequent output confirmed:
 The host reboot command was:
 
 ```cmd
-adb.exe reboot recovery
+.\adb.exe reboot recovery
 ```
  Do not overwrite an existing Recovery request or write raw BCB/bootloader blocks based solely on this reconstruction. Once a correct Recovery request has been prepared, the stock Recovery reboot mechanism performs the update. Maintain stable power and do not interrupt it. Do not issue a factory reset or add `--wipe_data` as part of this recovery procedure.
 

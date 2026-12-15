@@ -1,0 +1,11 @@
+Recorded terminal output following the Recovery reboot:
+
+PS7718.5828N
+0036609377412
+1
+536
+Service package: found
+cat: /cache/recovery/last_install: Permission denied
+dmesg: klogctl: Operation not permitted
+
+The last two lines reflect ordinary-shell access restrictions, not installation failure.
