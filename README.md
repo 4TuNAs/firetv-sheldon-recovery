@@ -4,7 +4,7 @@
 
 ## 1. Before recovery
 
-![Fire TV Stick HD stuck on deregistration](images/before-recovery.jpg)
+![Fire TV Stick HD stuck on deregistration — illustration based on the original photograph](images/before-recovery.png)
 
 The device initially displayed **“Anulando el registro del Fire TV Stick HD”** (Deregistering the Fire TV Stick HD) and did not finish the operation or return to its normal interface. The original remote was unavailable, but USB ADB had previously been enabled and was accessible from a Windows PC. The device was partially bootable, not a hard brick.
 
@@ -381,7 +381,7 @@ The key result is the transition **PS7708.5501N → PS7718.5828N** on a locked A
 - `scripts/diagnostics.sh` — read-only ADB diagnostics and post-recovery checks.
 - `scripts/check_block_map.py` — read-only block-map shape/arithmetic validator.
 - `scripts/recovery-notes.sh` — guarded preparation-only reconstruction; does not schedule an update or reboot.
-- `images/before-recovery.jpg` — original stuck-screen photo, re-encoded to remove EXIF metadata.
+- `images/before-recovery.png` — recreated illustration of the original stuck-screen photograph.
 - `evidence/` — selected genuine diagnostic and OTA error log lines, not complete logs.
 
 No Amazon firmware, proprietary partition images, exploit binaries, device serial, home network credentials, Amazon account data, or full device backups are included. The package source and MD5 were independently rechecked; The core OTA transfer, direct uncrypt invocation and Recovery scheduling commands are recorded from the earlier discussion. The downloadable helper scripts are newly assembled utilities, not a byte-for-byte export of the original interactive session or Python unpacking script, and have not been retested on the physical device. No claim is made for other models or builds.
