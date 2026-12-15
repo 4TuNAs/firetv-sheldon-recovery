@@ -1,6 +1,6 @@
 # Recovering an Amazon Fire TV Stick HD (AFTSS / sheldon) with temporary root and stock Recovery
 
-**Case study — December 14–15, 2026.** A device that could not finish Amazon account deregistration and repeatedly crashed was successfully updated from **Fire OS 7.7.0.8 (PS7708.5501N)** to **Fire OS 7.7.1.8 (PS7718.5828N)** using an unmodified official full OTA, temporary GhostLock root and the stock recovery environment. The bootloader remained locked. Userdata was preserved during the update. This is a report on one owned physical device, not a universal unlocking or flashing guide.
+**Case study — December 14–15, 2026.** A device with widespread Fire OS software failures — including account deregistration deadlock, repeated Android framework crashes, audio HAL aborts, unstable networking and system partition integrity errors — was successfully updated from **Fire OS 7.7.0.8 (PS7708.5501N)** to **Fire OS 7.7.1.8 (PS7718.5828N)** using an unmodified official full OTA, temporary GhostLock root and the stock recovery environment. The bootloader remained locked. Userdata was preserved during the update. This is a report on one owned physical device, not a universal unlocking or flashing guide.
 
 ## 1. Before recovery
 
@@ -31,6 +31,29 @@ Amazon/sheldon/sheldon:9/PS7708.5501N/0034394701056:user/amz-p,release-keys
 ```
 
 The independent [FTVDB firmware history](https://ftvdb.com/firetv/firmware/com.amazon.sheldon.android.os/) lists both the Lite and HD retail variants under AFTSS. Its historical catalog code for PS7708/5501 is `34394701188`; the device itself reported `0034394701056`. These are different recorded fields/values and should not be silently substituted for one another.
+
+### Extensive software failures before recovery
+
+The original problem was considerably more serious than a stuck deregistration screen. Fire OS was booting, but multiple software layers were malfunctioning at the same time. The objective was to restore a usable stock operating system, not simply upgrade its version number.
+
+| Subsystem | Observed failure on PS7708.5501N |
+|---|---|
+| Amazon account management / UI | Deregistration never completed; the normal Fire TV interface was effectively inaccessible. |
+| Android framework | Repeated system_server crashes and watchdog-triggered restarts, including a native SIGSEGV at address 0x0. |
+| Package manager and service discovery | Main-thread hang during APK resource loading and XML service metadata parsing via AmazonPackageManagerImpl and RegisteredServicesCache. An APK installation attempt did not finish and was interrupted, even though the package service could be found. |
+| ART / Java runtime | Crash backtrace reached java.lang.ref.Reference.get in /system/framework/arm/boot.oat; background dexopt of Amazon system APKs was also observed. The latter is activity, not an error by itself. |
+| Audio HAL | Repeated SIGABRT; FORTIFY reported pthread_mutex_destroy called on a destroyed mutex. |
+| Amazon service infrastructure | Earlier diagnostic discussion reported a Neo Service Coordinator SIGABRT and recurring Alexa Media Player ClassNotFoundException. |
+| System initialization / XML | Earlier diagnostic discussion reported an Unexpected start tag error involving amazon_signal_catcher_fosinit.xml. |
+| Wi-Fi / connectivity | Earlier troubleshooting recorded authentication followed by disconnection (reason=3); usable connectivity could not be maintained reliably. |
+| System date and time | Device reported December 31, 2025, while the actual recovery session was on December 14, 2026. |
+| Recovery watchdog / RescueParty | Repeated system failures triggered RescueParty; earlier property checks reported sys.rescue_boot_count=2 and sys.rescue_max_zone=2. |
+| System partition integrity | dm-verity/FEC failures, including an uncorrectable block on mmcblk0p11. |
+| Performance / responsiveness | Load averages around 7–8 on a four-core device; several kernel and graphics threads were in uninterruptible sleep (D state). |
+
+The watchdog, ART backtrace, audio HAL aborts, incomplete installation attempt, incorrect clock and load samples are supported by the retained terminal output. The Neo Service Coordinator, Alexa, XML, Wi-Fi reason code and RescueParty property details are from the recovered earlier diagnostic discussion; complete original log lines for those particular observations have not been independently retrieved for this report.
+
+These symptoms indicate widespread software instability across the Android framework and Amazon-specific services. The integrity errors make damaged system contents a plausible explanation, but do not establish that every software error had the same cause. Neither the hardware nor a specific APK can be conclusively identified as the original cause from these observations alone.
 
 ### Symptoms and logs
 
@@ -314,6 +337,22 @@ CEC was explicitly restored with the following command during the session:
 adb -s YOUR_SERIAL shell settings put global hdmi_control_enabled 1
 ```
 
+### Software condition before and after the stock OTA
+
+| Function | Before — PS7708.5501N | After — PS7718.5828N (before the later factory reset) |
+|---|---|---|
+| User interface | Stuck on account deregistration | Normal application operation and navigation became possible |
+| system_server | Watchdog kill, SIGSEGV and repeated process restarts | Stable during subsequent checks; previous crash cycle not observed |
+| Android package management | APK resource-loading hang and incomplete installation attempt | Package manager available; application installation and launch demonstrated |
+| Wi-Fi | Unstable authentication/connection | Connected on 5 GHz; successful Internet and DNS tests |
+| Bluetooth / HDMI-CEC | Not established as reliable in the initial condition | Bluetooth operational; HDMI-CEC worked after reenable |
+| System time | Incorrect year/date | Post-recovery logs showed the actual session date |
+| Audio HAL / individual Amazon services | Native audio crashes and reported Amazon service errors | Not individually regression-tested; no blanket claim that every service was repaired |
+| dm-verity / FEC | System partition integrity errors | Original signed full OTA installed; no equivalent privileged post-update FEC log was obtained |
+| Normal OTA service | Not usable as a reliable recovery path | Still failed to bind to OtaService; not restored |
+
+The original operating system became usable again, but the result was not an unconditional clean bill of health. The update preserved userdata and package states, and some Amazon-specific services still had problems. The device was also still slow at times. The later factory reset and loss of ADB were a separate event.
+
 ## 7. Remaining problem: normal OTA service
 
 Successful manual installation did not restore the normal update-check mechanism. The earlier disabled package states survived because the update did not wipe userdata. The two main packages were present on the system partition, but disabled:
@@ -330,6 +369,8 @@ checkForUpdates: reason=Unscheduled
 Unable to start service ... com.amazon.device.software.ota/.OtaService ... not found
 OTAUnavailableException: Failed to bind to the OTA service
 ```
+
+The same post-recovery Settings log also contained a ClassNotFoundException for `com.amazon.identity.mobi.lwasso.api.LWASSODependency`. This is a separate observed software error; the log does not establish that it caused the OTA binding failure or that account registration was broken after recovery.
 
 See [evidence/after-ota-service.txt](evidence/after-ota-service.txt). Attempts to restore the protected package states through non-root `pm enable` and `pm default-state --user 0` were rejected. No successful normal server-side update check was demonstrated before the later reset. This is separate from the successful stock Recovery install.
 
