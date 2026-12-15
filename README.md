@@ -189,9 +189,9 @@ The map values recorded in the historical recovery summary were:
 
 `ceil(715307362 / 4096) = 174636`, so the mapped block total is consistent with the package size. The count of physical extents is specific to the file placement on this particular device; it need not be 572 on another device. The complete original `block.map` is not present in the retained attachments. Do not reuse someone else's block map, or modify/move/delete a staged file after creating its map.
 
-### Reconstructed command reference (not a verbatim transcript)
+### Recovery commands: recovered transcript and reconstructed preparation
 
-The exact successful `uncrypt` invocation, command-file creation syntax and reboot line could not be recovered from the available earlier messages and logs. The following illustrates the standard mechanism and uses the observed temporary-root path. It must not be presented as a fully retested Fire OS script. **Stop if any precondition fails.** A different `uncrypt` build may require the init-service/socket interface rather than a direct CLI call.
+The original Recovery scheduling command and reboot command have been recovered from the conversation. The exact `uncrypt` invocation has not yet been recovered verbatim. The following illustrates the standard mechanism and uses the observed temporary-root path. It must not be presented as a fully retested Fire OS script. **Stop if any precondition fails.** A different `uncrypt` build may require the init-service/socket interface rather than a direct CLI call.
 
 ```sh
 adb -s YOUR_SERIAL push sheldon-stock.bin /data/local/tmp/sheldon-stock.bin
@@ -214,9 +214,26 @@ The standard Recovery update argument for a mapped file is:
 --update_package=@/cache/recovery/block.map
 ```
 
-On recovery implementations that read `/cache/recovery/command`, that argument is placed on its own line in the command file; other implementations use the bootloader control block (BCB) via the platform's RecoverySystem flow. The precise scheduling variant used on this Fire TV cannot be verified from the surviving command transcript. Do not overwrite an existing Recovery request or write raw BCB/bootloader blocks based solely on this reconstruction. Once a correct Recovery request has been prepared, the stock Recovery reboot mechanism performs the update. Maintain stable power and do not interrupt it. Do not issue a factory reset or add `--wipe_data` as part of this recovery procedure.
+On recovery implementations that read `/cache/recovery/command`, that argument is placed on its own line in the command file; other implementations use the bootloader control block (BCB) via the platform's RecoverySystem flow. The recovered command transcript confirms that this Fire TV used `/cache/recovery/command`. The following lines were issued during the original session (the first in the privileged device shell, the second on the Windows host):
 
-The included `scripts/recovery-notes.sh` is a guarded, reconstructed **preparation-only** helper for the exact model/build, not an unattended flasher. It checks the source package, temporary root, encryption state and the generated block map, then stops. `scripts/check_block_map.py` verifies map arithmetic and shape; it does not prove that the mapped payload is authentic or unchanged. The final Recovery scheduling step deliberately remains manual because the original command transcript is incomplete.
+```sh
+echo --update_package=@/cache/recovery/block.map > /cache/recovery/command
+```
+
+The user's subsequent output confirmed:
+
+```text
+--update_package=@/cache/recovery/block.map
+```
+
+The host reboot command was:
+
+```cmd
+adb.exe reboot recovery
+```
+ Do not overwrite an existing Recovery request or write raw BCB/bootloader blocks based solely on this reconstruction. Once a correct Recovery request has been prepared, the stock Recovery reboot mechanism performs the update. Maintain stable power and do not interrupt it. Do not issue a factory reset or add `--wipe_data` as part of this recovery procedure.
+
+The included `scripts/recovery-notes.sh` is a guarded, reconstructed **preparation-only** helper for the exact model/build, not an unattended flasher. It checks the source package, temporary root, encryption state and the generated block map, then stops. `scripts/check_block_map.py` verifies map arithmetic and shape; it does not prove that the mapped payload is authentic or unchanged. The final Recovery scheduling step deliberately remains manual; its historical command is documented above.
 
 **What actually happened:** Recovery successfully installed the original stock package. No raw image flashing, custom Recovery, modified boot image, permanent root installation, bootloader unlock or userdata wipe was necessary. The device rebooted with the target firmware installed.
 
