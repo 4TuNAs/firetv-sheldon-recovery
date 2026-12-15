@@ -63,7 +63,7 @@ Relevant partitions reported by the device: recovery `mmcblk0p5`, vendor `mmcblk
 
 ## 2. Temporary root and recovery preparation
 
-The host was Windows with ADB over USB, and WSL was used for local Linux/Python tools. GhostLock temporary root was already working on the starting build. The reference consulted during research was [accessmodifier364's sheldonp write-up](https://github.com/accessmodifier364/cve-2026-43499-firetv-sheldonp-writeup), which identifies GhostLock 1.1.0 and credits [R0rt1z2/GhostLock](https://github.com/R0rt1z2/GhostLock). The write-up concerns a related model; this case is specifically AFTSS/sheldon. The exact original GhostLock archive and root invocation cannot be reconstructed verbatim from the retained transcript, so this repository does not redistribute the exploit or pretend to reproduce its invocation.
+The host was Windows with ADB over USB, and WSL was used for local Linux/Python tools. GhostLock temporary root was already working on the starting build. The reference consulted during research was [accessmodifier364's sheldonp write-up](https://github.com/accessmodifier364/cve-2026-43499-firetv-sheldonp-writeup), which identifies GhostLock 1.1.0 and credits [R0rt1z2/GhostLock](https://github.com/R0rt1z2/GhostLock). The write-up concerns a related model; this case is specifically AFTSS/sheldon. The original conversation also identifies the sheldon-specific source repository as [seb5594/GhostLock-sheldon](https://github.com/seb5594/GhostLock-sheldon). This is distinct from the related sheldonp write-up. The historical discussion referenced its `4.4` branch, Android NDK r29, `build/ghostlock_root` and Windows `root.bat`. These are recovered references from the original discussion, not a newly tested build or a complete terminal transcript. This repository does not redistribute GhostLock binaries.
 
 Confirmed results during the root stage:
 
@@ -198,7 +198,7 @@ Blocks: 174636
 
 ### Recovery commands: recovered transcript and reconstructed preparation
 
-The original Recovery scheduling command and reboot command have been recovered from the conversation. The exact `uncrypt` invocation has not yet been recovered verbatim. The following illustrates the standard mechanism and uses the observed temporary-root path. It must not be presented as a fully retested Fire OS script. **Stop if any precondition fails.** A different `uncrypt` build may require the init-service/socket interface rather than a direct CLI call.
+The original recovery discussion identifies the exact direct `uncrypt` invocation: `/system/bin/uncrypt /data/local/tmp/sheldon-stock.bin /cache/recovery/block.map`. It also records the Windows ADB transfer command (`adb push .\sheldon-stock.bin /data/local/tmp/sheldon-stock.bin`), the Recovery scheduling command and the reboot command. These recovered command references are distinct from the newly assembled diagnostic and preparation helpers below. The entire original terminal transcript has not been retrieved for this review; the helpers have not been retested on hardware. **Stop if any precondition fails.** A different `uncrypt` build may require the init-service/socket interface rather than a direct CLI call.
 
 ```sh
 adb -s YOUR_SERIAL push sheldon-stock.bin /data/local/tmp/sheldon-stock.bin
@@ -206,7 +206,7 @@ adb -s YOUR_SERIAL shell /data/local/tmp/gl/su -c 'id'
 adb -s YOUR_SERIAL shell /data/local/tmp/gl/su -c 'md5sum /data/local/tmp/sheldon-stock.bin'
 ```
 
-Run the following inside an existing privileged device shell if the binary supports direct file/map arguments:
+The direct file/map invocation recorded in the original discussion is shown below, in its privileged-shell preparation context:
 
 ```sh
 mkdir -p /cache/recovery
@@ -352,4 +352,4 @@ The key result is the transition **PS7708.5501N → PS7718.5828N** on a locked A
 - `images/before-recovery.jpg` — original stuck-screen photo, re-encoded to remove EXIF metadata.
 - `evidence/` — selected genuine diagnostic and OTA error log lines, not complete logs.
 
-No Amazon firmware, proprietary partition images, exploit binaries, device serial, home network credentials, Amazon account data, or full device backups are included. The package source and MD5 were independently rechecked; the original recovery/unpacking scripts were not recovered verbatim. Newly written scripts are identified as reconstructions and are not validated on the physical device. No claim is made for other models or builds.
+No Amazon firmware, proprietary partition images, exploit binaries, device serial, home network credentials, Amazon account data, or full device backups are included. The package source and MD5 were independently rechecked; The core OTA transfer, direct uncrypt invocation and Recovery scheduling commands are recorded from the earlier discussion. The downloadable helper scripts are newly assembled utilities, not a byte-for-byte export of the original interactive session or Python unpacking script, and have not been retested on the physical device. No claim is made for other models or builds.
