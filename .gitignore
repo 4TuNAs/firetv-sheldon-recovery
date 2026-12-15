@@ -1,0 +1,9 @@
+*.bin
+*.img
+*.part
+*.dat
+*.dat.br
+stock_images/
+block.map.local
+local-diagnostics.txt
+__pycache__/

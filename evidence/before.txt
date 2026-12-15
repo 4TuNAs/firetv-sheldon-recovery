@@ -1,0 +1,9 @@
+ 14:40:04 up 11 min,  0 users,  load average: 7.62, 8.53, 4.95
+12-31 14:34:34.345   310   508 F libc    : Fatal signal 6 (SIGABRT), code -6 (SI_TKILL) in tid 508 (Eurorack Thread), pid 310 (audio@2.0-servi)
+12-31 14:38:11.769  5643  7103 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 7103 (Binder:5643_C), pid 5643 (system_server)
+12-31 14:38:11.981  8847  8847 F DEBUG   : Build fingerprint: 'Amazon/sheldon/sheldon:9/PS7708.5501N/0034394701056:user/amz-p,release-keys'
+12-31 14:38:11.981  8847  8847 F DEBUG   : Cause: null pointer dereference
+12-31 14:38:14.993  5590  5627 F libc    : Fatal signal 6 (SIGABRT), code -6 (SI_TKILL) in tid 5627 (HwBinder:5590_2), pid 5590 (audio@2.0-servi)
+12-31 14:34:34.192   527   865 W Watchdog: *** WATCHDOG KILLING SYSTEM PROCESS: Blocked in handler on main thread (main
+12-31 14:34:34.206   527   865 W Watchdog:     at android.content.res.ApkAssets.nativeLoad(Native Method)
+12-31 14:38:18.788  8936  8936 W RescueParty: Noticed 2 events for UID 0 in last 220 sec

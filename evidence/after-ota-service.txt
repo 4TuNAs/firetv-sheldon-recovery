@@ -1,0 +1,8 @@
+12-15 00:12:44.607 13594 13670 E ST-SysUpdateHandler: com.amazon.dcp.ota.OTAUnavailableException: Failed to bind to the OTA service
+12-15 00:12:44.612   522  3126 W ActivityManager: Unable to start service Intent { act=com.amazon.dcp.ota.action.CONTROLLER cmp=com.amazon.device.software.ota/.OtaService } U=0: not found
+12-15 00:12:44.616 13594 13670 E ST-SysUpdateHandler: com.amazon.dcp.ota.OTAUnavailableException: Failed to bind to the OTA service
+12-15 00:14:13.047   522  5753 W ActivityManager: Unable to start service Intent { act=com.amazon.dcp.ota.action.CONTROLLER cmp=com.amazon.device.software.ota/.OtaService } U=0: not found
+12-15 00:14:13.051 13594 13733 E ST-SysUpdateHandler: com.amazon.dcp.ota.OTAUnavailableException: Failed to bind to the OTA service
+12-15 00:14:13.052 13594 13733 I OTAControllerWrapper: checkForUpdates: reason=Unscheduled
+12-15 00:14:13.054   522  3125 W ActivityManager: Unable to start service Intent { act=com.amazon.dcp.ota.action.CONTROLLER cmp=com.amazon.device.software.ota/.OtaService } U=0: not found
+12-15 00:14:13.055 13594 13733 E ST-SysUpdateHandler: com.amazon.dcp.ota.OTAUnavailableException: Failed to bind to the OTA service
