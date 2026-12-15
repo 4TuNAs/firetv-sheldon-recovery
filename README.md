@@ -145,7 +145,7 @@ Recorded package inspection:
 
 The different incremental suffix in the metadata fingerprint was recorded during inspection; it is not a reason to rename the package or override its checks. The filename, catalog and installed system's incremental agreed on `0036609377412`.
 
-The original Python approach used `zipfile` to read the archive, Brotli decompression to expand `.new.dat.br` and 4096-byte block ranges from the transfer lists to reconstruct raw image files. This is an offline analysis operation. The original script was not retained verbatim; `scripts/unpack_stock.py` implements the same workflow with checksum validation and rejects unsupported differential transfer operations.
+The original session used Windows PowerShell for the download (`curl.exe -L -C -` with the original OTA URL and `-o sheldon-stock.bin`), and installed the Python dependency using `py -m pip install brotli`. The original Python approach used `zipfile` to read the archive, Brotli decompression to expand `.new.dat.br` and 4096-byte block ranges from the transfer lists to reconstruct raw image files. This is an offline analysis operation. The original script was not retained verbatim; `scripts/unpack_stock.py` implements the same workflow with checksum validation and rejects unsupported differential transfer operations.
 
 ```sh
 python3 -m pip install -r requirements.txt
@@ -186,6 +186,13 @@ The map values recorded in the historical recovery summary were:
 | Block size | 4096 |
 | Extent/range count | 572 |
 | Total mapped blocks | 174636 |
+
+The recovered original output included `uncrypt_time: 0`, a block map of approximately 8.7K, and the following verification output:
+
+```text
+Ranges: 572
+Blocks: 174636
+```
 
 `ceil(715307362 / 4096) = 174636`, so the mapped block total is consistent with the package size. The count of physical extents is specific to the file placement on this particular device; it need not be 572 on another device. The complete original `block.map` is not present in the retained attachments. Do not reuse someone else's block map, or modify/move/delete a staged file after creating its map.
 
@@ -257,6 +264,16 @@ The included `scripts/recovery-notes.sh` is a guarded, reconstructed **preparati
 | Bluetooth | Operational |
 | HDMI-CEC | Working after being reenabled; projector remote could control the device |
 | Userdata | Preserved during the OTA |
+
+The recovered post-recovery output reported the following values in sequence:
+
+```text
+PS7718.5828N
+0036609377412
+1
+536
+Service package: found
+```
 
 These are observations during the test session, not a long-term reliability or performance benchmark. The continuous system-server crash cycle was no longer observed during the subsequent checks; this does not prove all original defects or possible storage issues were permanently eliminated. The hardware remained low-end and the UI could still be slow.
 
