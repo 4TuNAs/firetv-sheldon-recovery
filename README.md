@@ -40,7 +40,7 @@ The independent [FTVDB firmware history](https://ftvdb.com/firetv/firmware/com.a
 - The watchdog killed the system process while the main handler was blocked in APK resource loading.
 - Native crashes were recorded in `system_server` and the audio HAL.
 - RescueParty reacted to the recurring failures.
-- dm-verity/FEC integrity errors were reported during earlier diagnostics, including an uncorrectable block. The complete kernel excerpt is not among the text attachments available for this review; the original session may contain additional evidence.
+- dm-verity/FEC integrity errors were reported during earlier diagnostics, including an uncorrectable block. The recovered earlier discussion attributes the FEC errors to device `179:11` (`mmcblk0p11`, system) and records `2056192: failed to correct (0 erasures)`. It also records corrected-error samples `1945600: 2014`, `1949696: 1461`, and `1953792: 1682`. These fragments are retrieved historical conversation details, not a complete raw kernel log. They support an integrity problem on the system partition, but not a proven physical cause or confirmed corruption of vendor.
 
 Selected genuine log lines, with device timestamps preserved even though its clock was incorrect:
 
@@ -54,6 +54,22 @@ RescueParty: Noticed 2 events for UID 0 in last 220 sec
 ```
 
 The retained crash excerpt shows `system_server` PID 5643 and a later instance PID 8936. The full relevant selection is in [evidence/before.txt](evidence/before.txt). The changing PIDs and watchdog logs establish repeated process failures, not just a slow launcher.
+
+### Why the pre-recovery boot indicators were misleading
+
+The original pre-recovery terminal transcript already showed `sys.boot_completed=1` and, on one check, `Service package: found`. These did **not** mean the device was healthy: `system_server` could restart and re-register the package service while the device continued to crash. The decisive comparison after the update is the installed firmware build, successful operation of applications and connectivity, and absence of the recurring crash cycle during subsequent checks.
+
+The crash transcript shows the following sequence in the device's incorrect clock (December 31, 2025):
+
+| Device time | Evidence |
+|---|---|
+| 14:34:34 | Watchdog kills system_server PID 527 while loading APK resources. The audio HAL also aborts with a destroyed-mutex FORTIFY error. |
+| 14:36:29 | New system_server PID 5643 starts FireOS RescueParty service. |
+| 14:38:11 | PID 5643 crashes with SIGSEGV at address 0x0; the backtrace includes `java.lang.ref.Reference.get` in `/system/framework/arm/boot.oat`. |
+| 14:38:14 | Audio HAL PID 5590 aborts. |
+| 14:40:04 | `pidof system_server` reports 8936; load averages are 7.62, 8.53, 4.95. |
+
+A separate pre-recovery memory sample reported MemTotal 922160 kB, MemFree 44820 kB and MemAvailable 398016 kB. High load alone does not establish a CPU or RAM shortage. Several kernel/graphics threads were in D state, but this alone does not prove a storage failure. Ordinary-shell `dmesg` returned `klogctl: Operation not permitted`, so that particular check cannot establish the absence of storage errors.
 
 ### Storage diagnosis
 
@@ -323,7 +339,23 @@ After the recovery, the device could be operated and software could be installed
 
 At the last confirmed state, initial setup without a remote had not been completed. Do not factory-reset a device when ADB is your only working control method and you do not have a compatible remote. The later setup obstacle is not evidence that the earlier firmware installation failed. There is no verified post-reset test of the normal OTA service in this report.
 
-## 9. Outcome and evidence limits
+## 9. Recovery timeline (conversation timestamps)
+
+These times are the timestamps of the recovered chat messages, in UTC, not the unreliable device clock or necessarily the exact start/end times of the operations.
+
+| December 14, 2026 (UTC) | Event |
+|---|---|
+| 18:40 | Starting build PS7708.5501N and RescueParty state documented. |
+| 18:41–18:44 | GhostLock-sheldon build discussed; user reports missing `ghostlock_root` when launching root.bat. |
+| 19:38–19:39 | System partition dm-verity/FEC failures and eMMC health values documented. |
+| 20:29 | Selected partition backups (about 59 MB) and checksum verification reported in the earlier conversation. |
+| 21:52 | User reports the reconstructed system, vendor and boot images; `=== ALL IMAGES READY ===`. |
+| 22:15 | User reports the generated 8.7K block map, `uncrypt_time: 0`, 715307362-byte package, 4096-byte blocks and 572 ranges. |
+| 22:16 | User reports the Recovery update argument and the target build after reboot. |
+
+The earlier session also mentioned an old `/cache/update-sheldon-diff-PS7702...to-PS7708...bin` installation record. That filename identifies an earlier update, not the PS7718 full OTA. Its reported byte counters must not be used as evidence of the new installation. The installed build PS7718.5828N / 0036609377412 is the direct confirmation of the new update.
+
+## 10. Outcome and evidence limits
 
 | Stage | Result |
 |---|---|
